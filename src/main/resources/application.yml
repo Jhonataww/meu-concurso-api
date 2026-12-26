@@ -1,0 +1,160 @@
+spring:
+  application:
+    name: meu-concurso-api
+  profiles:
+    default: dev
+  config:
+    import: optional:file:.env[.properties]
+  docker:
+    compose:
+      enabled: false
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+    hikari:
+      schema: ${DATABASE_SCHEMA:meu_concurso}
+      maximum-pool-size: ${DATABASE_POOL_SIZE:10}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: ${DATABASE_SCHEMA:meu_concurso}
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    default-schema: ${DATABASE_SCHEMA:meu_concurso}
+    schemas: ${DATABASE_SCHEMA:meu_concurso}
+    create-schemas: true
+    locations: classpath:db/migration
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+          auth: ${MAIL_SMTP_AUTH:false}
+          starttls:
+            enable: ${MAIL_STARTTLS:false}
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: ${FEIGN_CONNECT_TIMEOUT:5000}
+            read-timeout: ${FEIGN_READ_TIMEOUT:30000}
+            logger-level: basic
+          ollama:
+            url: ${app.clients.ollama.url}
+            read-timeout: ${OLLAMA_READ_TIMEOUT:600000}
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  health:
+    mail:
+      enabled: ${MAIL_HEALTH_ENABLED:false}
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+app:
+  api:
+    base-path: /api
+  frontend:
+    url: ${FRONTEND_URL:http://localhost:4200}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:${app.frontend.url}}
+  clients:
+    ollama:
+      url: ${OLLAMA_URL:http://localhost:11434}
+      modelo: ${OLLAMA_MODEL:gemma4:e4b}
+      think: ${OLLAMA_THINK:false}
+      max-tokens: ${OLLAMA_MAX_TOKENS:1024}
+  jwt:
+    secret: ${JWT_SECRET}
+    issuer: ${JWT_ISSUER:meu-concurso-api}
+    audience: ${JWT_AUDIENCE:meu-concurso-ui}
+    access-token-validade: ${JWT_ACCESS_TOKEN_VALIDADE:15m}
+    refresh-token-validade: ${JWT_REFRESH_TOKEN_VALIDADE:7d}
+  senha:
+    token-redefinicao-validade: ${SENHA_TOKEN_VALIDADE:30m}
+    max-tentativas-login: ${LOGIN_MAX_TENTATIVAS:5}
+    bloqueio-login: ${LOGIN_BLOQUEIO:15m}
+  questoes:
+    disciplina-obrigatoria: ${QUESTAO_DISCIPLINA_OBRIGATORIA:true}
+  mail:
+    remetente: ${MAIL_REMETENTE:nao-responda@meuconcurso.com.br}
+  admin-inicial:
+    login: ${ADMIN_LOGIN:}
+    nome: ${ADMIN_NOME:Administrador}
+    email: ${ADMIN_EMAIL:}
+    senha: ${ADMIN_SENHA:}
+  security:
+    rotas-publicas:
+      - padrao: ${app.api.base-path}/auth/login
+        metodos: [POST]
+      - padrao: ${app.api.base-path}/auth/refresh
+        metodos: [POST]
+      - padrao: ${app.api.base-path}/auth/logout
+        metodos: [POST]
+      - padrao: ${app.api.base-path}/auth/esqueci-senha
+        metodos: [POST]
+      - padrao: ${app.api.base-path}/auth/redefinir-senha/**
+        metodos: [POST]
+      - padrao: /actuator/health/**
+        metodos: [GET]
+    rotas:
+      - padrao: ${app.api.base-path}/usuarios/me
+        perfis: []
+      - padrao: ${app.api.base-path}/usuarios/**
+        perfis: [ADMIN]
+      - padrao: ${app.api.base-path}/questoes/*/analise-ia
+        perfis: [ADMIN, PROFESSOR]
+      - padrao: ${app.api.base-path}/tentativas/*/respostas/*/correcao
+        perfis: [ADMIN, PROFESSOR]
+      - padrao: ${app.api.base-path}/tentativas/pendentes-correcao
+        perfis: [ADMIN, PROFESSOR]
+      - padrao: ${app.api.base-path}/simulados/*/iniciar
+        metodos: [POST]
+        perfis: []
+      - padrao: ${app.api.base-path}/questoes/*/estatisticas
+        metodos: [GET]
+        perfis: [ADMIN, PROFESSOR]
+      - padrao: ${app.api.base-path}/questoes/estatisticas
+        metodos: [GET]
+        perfis: [ADMIN, PROFESSOR]
+      - padrao: ${app.api.base-path}/concursos/**
+        metodos: [GET]
+        perfis: []
+      - padrao: ${app.api.base-path}/questoes/**
+        metodos: [GET]
+        perfis: []
+      - padrao: ${app.api.base-path}/simulados/**
+        metodos: [GET]
+        perfis: []
+      - padrao: ${app.api.base-path}/concursos/**
+        perfis: [ADMIN, PROFESSOR]
+      - padrao: ${app.api.base-path}/questoes/**
+        perfis: [ADMIN, PROFESSOR]
+      - padrao: ${app.api.base-path}/simulados/**
+        perfis: [ADMIN, PROFESSOR]
+      - padrao: ${app.api.base-path}/tentativas/**
+        perfis: []

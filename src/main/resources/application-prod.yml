@@ -1,0 +1,17 @@
+spring:
+  jpa:
+    show-sql: false
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            logger-level: none
+
+server:
+  forward-headers-strategy: framework
+
+logging:
+  level:
+    root: ${LOG_LEVEL_ROOT:WARN}
+    br.com.meuconcurso: ${LOG_LEVEL_APP:INFO}

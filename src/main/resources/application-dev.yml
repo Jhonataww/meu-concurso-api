@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/postgres}
+    username: ${DATABASE_USERNAME:postgres}
+  jpa:
+    show-sql: ${JPA_SHOW_SQL:false}
+
+logging:
+  level:
+    br.com.meuconcurso: ${LOG_LEVEL_APP:DEBUG}

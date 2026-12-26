@@ -1,0 +1,23 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://definido-pelo-testcontainers/test
+    username: test
+    password: test
+  mail:
+    host: localhost
+    port: 1
+
+logging:
+  level:
+    br.com.meuconcurso: INFO
+
+app:
+  jwt:
+    secret: nBJnk3LiQ8WNRUZKNANZ3h/+a2LA8x8JhnmOdlKD5TO03H/wnB5P5e2xy6eCIdUE
+  admin-inicial:
+    login: admin.teste
+    nome: Administrador de Testes
+    email: admin.teste@meuconcurso.test
+    senha: SenhaAdmin123
+  senha:
+    max-tentativas-login: 3
