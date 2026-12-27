@@ -341,6 +341,10 @@ public class Questao {
         return dataAtualizacao;
     }
 
+    public Long getIdUsuarioInclusao() {
+        return idUsuarioInclusao;
+    }
+
     public void setIdUsuarioInclusao(Long idUsuarioInclusao) {
         this.idUsuarioInclusao = idUsuarioInclusao;
     }

@@ -1,6 +1,7 @@
 package br.com.meuconcurso.shared.infrastructure.security;
 
 import java.util.Arrays;
+import java.util.Objects;
 import java.util.Optional;
 
 import org.springframework.security.core.Authentication;
@@ -9,6 +10,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
 
+import br.com.meuconcurso.shared.domain.exception.AcessoNegadoException;
 import br.com.meuconcurso.shared.domain.exception.NaoAutenticadoException;
 import br.com.meuconcurso.shared.domain.model.Perfil;
 
@@ -39,5 +41,14 @@ public class UsuarioAutenticado {
 
     public boolean ehEquipePedagogica() {
         return possuiAlgumPerfil(Perfil.ADMIN, Perfil.PROFESSOR);
+    }
+
+    public void exigirAutoria(Long idAutor) {
+        if (possuiAlgumPerfil(Perfil.ADMIN)) {
+            return;
+        }
+        if (!Objects.equals(idAutor, id())) {
+            throw new AcessoNegadoException("Somente o autor ou um administrador pode alterar ou excluir este registro.");
+        }
     }
 }

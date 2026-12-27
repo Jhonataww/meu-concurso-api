@@ -16,7 +16,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import br.com.meuconcurso.questoes.domain.model.StatusQuestao;
 import br.com.meuconcurso.shared.application.dto.PaginaResponse;
-import br.com.meuconcurso.shared.domain.exception.AcessoNegadoException;
 import br.com.meuconcurso.shared.domain.exception.NaoAutenticadoException;
 import br.com.meuconcurso.shared.domain.exception.RecursoNaoEncontradoException;
 import br.com.meuconcurso.shared.domain.exception.RegraNegocioException;
@@ -110,7 +109,7 @@ public class TentativaService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Tentativa", idTentativa));
         boolean dono = tentativa.getIdUsuario().equals(usuario.id());
         if (!dono && !usuario.ehEquipePedagogica()) {
-            throw new AcessoNegadoException("A tentativa pertence a outro usuário.");
+            throw new RecursoNaoEncontradoException("Tentativa", idTentativa);
         }
         if (tentativa.emAndamento() && tentativa.tempoEsgotadoEm(clock.instant())) {
             correcao.finalizarBloqueada(tentativa, clock.instant());

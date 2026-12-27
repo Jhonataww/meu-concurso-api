@@ -22,6 +22,7 @@ import br.com.meuconcurso.questoes.infrastructure.client.OllamaClient.GerarRespo
 import br.com.meuconcurso.questoes.infrastructure.client.OllamaClient.Opcoes;
 import br.com.meuconcurso.shared.domain.exception.RecursoNaoEncontradoException;
 import br.com.meuconcurso.shared.domain.exception.RegraNegocioException;
+import br.com.meuconcurso.shared.infrastructure.security.UsuarioAutenticado;
 
 @Service
 public class AnaliseIaQuestaoService {
@@ -33,12 +34,13 @@ public class AnaliseIaQuestaoService {
     private final OllamaClient ollama;
     private final TransactionTemplate transacao;
     private final Clock clock;
+    private final UsuarioAutenticado usuario;
     private final String modeloPadrao;
     private final boolean pensar;
     private final int maximoTokens;
 
     public AnaliseIaQuestaoService(QuestaoRepository questoes, AlternativaRepository alternativas,
-            OllamaClient ollama, TransactionTemplate transacao, Clock clock,
+            OllamaClient ollama, TransactionTemplate transacao, Clock clock, UsuarioAutenticado usuario,
             @Value("${app.clients.ollama.modelo}") String modeloPadrao,
             @Value("${app.clients.ollama.think:false}") boolean pensar,
             @Value("${app.clients.ollama.max-tokens:1024}") int maximoTokens) {
@@ -47,6 +49,7 @@ public class AnaliseIaQuestaoService {
         this.ollama = ollama;
         this.transacao = transacao;
         this.clock = clock;
+        this.usuario = usuario;
         this.modeloPadrao = modeloPadrao;
         this.pensar = pensar;
         this.maximoTokens = maximoTokens;
@@ -56,6 +59,7 @@ public class AnaliseIaQuestaoService {
         String modelo = modeloSolicitado == null || modeloSolicitado.isBlank() ? modeloPadrao : modeloSolicitado.trim();
         String prompt = transacao.execute(status -> {
             Questao questao = carregar(idQuestao);
+            usuario.exigirAutoria(questao.getIdUsuarioInclusao());
             questao.iniciarAnaliseIa(modelo);
             return montarPrompt(questao, alternativas.findByQuestaoIdOrderByOrdemAsc(idQuestao));
         });

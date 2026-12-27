@@ -269,9 +269,9 @@ class SimuladoTentativaIntegracaoTest extends IntegracaoBase {
         responder(aluno.token(), t, u.get("id").asLong(), List.of(), "texto em objetiva").esperar(422);
 
         Usuario intruso = criarUsuario("ALUNO");
-        responder(intruso.token(), t, u.get("id").asLong(), List.of(idAlternativa(u, "A")), null).esperar(403);
-        get("/api/tentativas/" + t, intruso.token()).esperar(403);
-        post("/api/tentativas/" + t + "/finalizar", intruso.token(), null).esperar(403);
+        responder(intruso.token(), t, u.get("id").asLong(), List.of(idAlternativa(u, "A")), null).esperar(404);
+        get("/api/tentativas/" + t, intruso.token()).esperar(404);
+        post("/api/tentativas/" + t + "/finalizar", intruso.token(), null).esperar(404);
         get("/api/tentativas/" + t, professor).esperar(200);
     }
 

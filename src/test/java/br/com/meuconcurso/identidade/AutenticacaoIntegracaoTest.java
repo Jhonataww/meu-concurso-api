@@ -159,6 +159,9 @@ class AutenticacaoIntegracaoTest extends IntegracaoBase {
         post("/api/concursos", aluno.token(), Map.of("tipo", "OUTRO", "nome", "X", "anoProva", 2024)).esperar(403);
         get("/api/concursos", aluno.token()).esperar(200);
         get("/api/usuarios", tokenAdmin()).esperar(200);
+        get("/api/rota-nao-mapeada", null).esperar(401);
+        get("/api/rota-nao-mapeada", aluno.token()).esperar(403);
+        get("/api/rota-nao-mapeada", tokenAdmin()).esperar(403);
     }
 
     @Test

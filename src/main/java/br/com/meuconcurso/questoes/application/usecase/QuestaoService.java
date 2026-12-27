@@ -71,7 +71,7 @@ public class QuestaoService {
 
     @Transactional
     public QuestaoResponse atualizar(Long id, QuestaoRequest request) {
-        Questao questao = carregar(id);
+        Questao questao = carregarParaEdicao(id);
         ValidadorQuestao.validarTipoCorrecao(request.tipo(), request.tipoCorrecao());
         if (alteraEstrutura(questao, request)) {
             politica.exigirEstruturaEditavel(questao);
@@ -118,19 +118,19 @@ public class QuestaoService {
 
     @Transactional
     public QuestaoResponse publicar(Long id) {
-        Questao questao = carregar(id);
+        Questao questao = carregarParaEdicao(id);
         politica.validarParaPublicacao(questao);
         return alterarStatus(questao, Questao::marcarPublicada);
     }
 
     @Transactional
     public QuestaoResponse inativar(Long id) {
-        return alterarStatus(carregar(id), Questao::inativar);
+        return alterarStatus(carregarParaEdicao(id), Questao::inativar);
     }
 
     @Transactional
     public QuestaoResponse anular(Long id) {
-        return alterarStatus(carregar(id), Questao::anular);
+        return alterarStatus(carregarParaEdicao(id), Questao::anular);
     }
 
     @Transactional
@@ -175,7 +175,7 @@ public class QuestaoService {
 
     @Transactional
     public void excluir(Long id) {
-        Questao questao = carregar(id);
+        Questao questao = carregarParaEdicao(id);
         if (questao.getStatus() != StatusQuestao.RASCUNHO || questoes.vinculadaASimulado(id)
                 || questoes.possuiHistorico(id)) {
             throw new ConflitoException(
@@ -187,6 +187,12 @@ public class QuestaoService {
 
     private Questao carregar(Long id) {
         return questoes.findWithConcursoById(id).orElseThrow(() -> new RecursoNaoEncontradoException("Questão", id));
+    }
+
+    private Questao carregarParaEdicao(Long id) {
+        Questao questao = carregar(id);
+        usuario.exigirAutoria(questao.getIdUsuarioInclusao());
+        return questao;
     }
 
     private QuestaoResponse detalhar(Questao questao) {

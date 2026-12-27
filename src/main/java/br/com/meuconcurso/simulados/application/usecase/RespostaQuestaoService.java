@@ -16,7 +16,6 @@ import br.com.meuconcurso.questoes.domain.model.Alternativa;
 import br.com.meuconcurso.questoes.domain.model.Questao;
 import br.com.meuconcurso.questoes.domain.model.TipoCorrecao;
 import br.com.meuconcurso.questoes.domain.repository.AlternativaRepository;
-import br.com.meuconcurso.shared.domain.exception.AcessoNegadoException;
 import br.com.meuconcurso.shared.domain.exception.RecursoNaoEncontradoException;
 import br.com.meuconcurso.shared.domain.exception.RegraNegocioException;
 import br.com.meuconcurso.shared.infrastructure.security.UsuarioAutenticado;
@@ -57,7 +56,7 @@ public class RespostaQuestaoService {
         Tentativa tentativa = tentativas.bloquear(idTentativa)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Tentativa", idTentativa));
         if (!tentativa.getIdUsuario().equals(usuario.id())) {
-            throw new AcessoNegadoException("A tentativa pertence a outro usuário.");
+            throw new RecursoNaoEncontradoException("Tentativa", idTentativa);
         }
         tentativa.exigirEmAndamento();
         Instant agora = clock.instant();

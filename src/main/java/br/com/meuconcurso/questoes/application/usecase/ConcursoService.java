@@ -46,7 +46,7 @@ public class ConcursoService {
 
     @Transactional
     public ConcursoResponse atualizar(Long id, ConcursoRequest request) {
-        Concurso concurso = carregar(id);
+        Concurso concurso = carregarParaEdicao(id);
         concurso.exigirEditavel();
         String referencia = QuestaoMapper.vazioComoNulo(request.referencia());
         if (referencia != null && concursos.existsByReferenciaIgnoreCaseAndIdNot(referencia, id)) {
@@ -85,7 +85,7 @@ public class ConcursoService {
 
     @Transactional
     public void excluir(Long id) {
-        Concurso concurso = carregar(id);
+        Concurso concurso = carregarParaEdicao(id);
         if (questoes.existsByConcursoId(id)) {
             throw new ConflitoException("O concurso possui questões vinculadas. Utilize o arquivamento.");
         }
@@ -96,8 +96,14 @@ public class ConcursoService {
         return concursos.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException("Concurso", id));
     }
 
-    private ConcursoResponse alterarStatus(Long id, Consumer<Concurso> acao) {
+    private Concurso carregarParaEdicao(Long id) {
         Concurso concurso = carregar(id);
+        usuario.exigirAutoria(concurso.getIdUsuarioInclusao());
+        return concurso;
+    }
+
+    private ConcursoResponse alterarStatus(Long id, Consumer<Concurso> acao) {
+        Concurso concurso = carregarParaEdicao(id);
         acao.accept(concurso);
         concurso.setIdUsuarioAtualizacao(usuario.id());
         return QuestaoMapper.paraResponse(concursos.saveAndFlush(concurso));

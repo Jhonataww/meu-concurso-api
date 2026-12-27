@@ -62,7 +62,7 @@ public class SimuladoService {
 
     @Transactional
     public SimuladoResponse atualizar(Long id, SimuladoRequest request) {
-        Simulado simulado = carregar(id);
+        Simulado simulado = carregarParaEdicao(id);
         if (simulado.getStatus() == StatusSimulado.RASCUNHO) {
             SimuladoMapper.copiar(request, simulado);
         } else if (simulado.getStatus() == StatusSimulado.PUBLICADO) {
@@ -107,7 +107,7 @@ public class SimuladoService {
 
     @Transactional
     public SimuladoResponse publicar(Long id) {
-        Simulado simulado = carregar(id);
+        Simulado simulado = carregarParaEdicao(id);
         simulado.validarConfiguracao();
         List<SimuladoQuestao> vinculadas = simuladoQuestoes.listarComQuestao(id);
         if (vinculadas.isEmpty()) {
@@ -129,21 +129,21 @@ public class SimuladoService {
 
     @Transactional
     public SimuladoResponse encerrar(Long id) {
-        Simulado simulado = carregar(id);
+        Simulado simulado = carregarParaEdicao(id);
         simulado.encerrar();
         return SimuladoMapper.paraResponse(simulados.saveAndFlush(simulado));
     }
 
     @Transactional
     public SimuladoResponse inativar(Long id) {
-        Simulado simulado = carregar(id);
+        Simulado simulado = carregarParaEdicao(id);
         simulado.inativar();
         return SimuladoMapper.paraResponse(simulados.saveAndFlush(simulado));
     }
 
     @Transactional
     public void excluir(Long id) {
-        Simulado simulado = carregar(id);
+        Simulado simulado = carregarParaEdicao(id);
         if (tentativas.existsBySimuladoId(id)) {
             throw new ConflitoException("O simulado possui tentativas registradas. Utilize a inativação.");
         }
@@ -159,7 +159,7 @@ public class SimuladoService {
 
     @Transactional
     public SimuladoQuestaoResponse adicionarQuestao(Long idSimulado, SimuladoQuestaoRequest request) {
-        Simulado simulado = carregar(idSimulado);
+        Simulado simulado = carregarParaEdicao(idSimulado);
         simulado.exigirRascunho();
         Questao questao = questoes.findById(request.idQuestao())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Questão", request.idQuestao()));
@@ -178,7 +178,7 @@ public class SimuladoService {
     @Transactional
     public SimuladoQuestaoResponse alterarQuestao(Long idSimulado, Long idQuestao,
             AlterarSimuladoQuestaoRequest request) {
-        carregar(idSimulado).exigirRascunho();
+        carregarParaEdicao(idSimulado).exigirRascunho();
         SimuladoQuestao vinculo = carregarVinculo(idSimulado, idQuestao);
         if (request.ordem() != null) {
             vinculo.setOrdem(request.ordem());
@@ -191,7 +191,7 @@ public class SimuladoService {
 
     @Transactional
     public void removerQuestao(Long idSimulado, Long idQuestao) {
-        carregar(idSimulado).exigirRascunho();
+        carregarParaEdicao(idSimulado).exigirRascunho();
         simuladoQuestoes.delete(carregarVinculo(idSimulado, idQuestao));
     }
 
@@ -202,5 +202,11 @@ public class SimuladoService {
 
     private Simulado carregar(Long id) {
         return simulados.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException("Simulado", id));
+    }
+
+    private Simulado carregarParaEdicao(Long id) {
+        Simulado simulado = carregar(id);
+        usuario.exigirAutoria(simulado.getIdUsuarioCriacao());
+        return simulado;
     }
 }

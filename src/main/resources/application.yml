@@ -122,6 +122,9 @@ app:
       - padrao: /actuator/health/**
         metodos: [GET]
     rotas:
+      - padrao: ${app.api.base-path}/auth/trocar-senha
+        metodos: [POST]
+        perfis: []
       - padrao: ${app.api.base-path}/usuarios/me
         perfis: []
       - padrao: ${app.api.base-path}/usuarios/**

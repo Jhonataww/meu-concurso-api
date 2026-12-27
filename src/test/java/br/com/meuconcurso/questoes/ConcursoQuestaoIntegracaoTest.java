@@ -285,4 +285,34 @@ class ConcursoQuestaoIntegracaoTest extends IntegracaoBase {
             assertThatThrownBy(() -> jdbc.update(sql)).as(sql).isInstanceOf(DataIntegrityViolationException.class);
         }
     }
+
+    @Test
+    void professorSoAlteraOQueCriouEAdminAlteraTudo() throws Exception {
+        String outroProfessor = criarUsuario("PROFESSOR").token();
+        String admin = tokenAdmin();
+        long concurso = criarConcurso(professor, "CONCURSO_PUBLICO", "Banca Autoria", "Órgão Autoria", 2025);
+        long questao = post("/api/questoes", professor, questao(null, null, "AUTORAL", "OBJETIVA", "UNICA",
+                List.of(alternativa("A", true), alternativa("B", false)))).esperar(201).id();
+        long simulado = criarSimulado(professor, Map.of(), List.of());
+        Map<String, Object> concursoAlterado = Map.of("tipo", "CONCURSO_PUBLICO", "nome", "Alterado", "anoProva", 2025);
+
+        put("/api/concursos/" + concurso, outroProfessor, concursoAlterado).esperar(403);
+        post("/api/concursos/" + concurso + "/publicar", outroProfessor, null).esperar(403);
+        delete("/api/concursos/" + concurso, outroProfessor).esperar(403);
+        post("/api/questoes/" + questao + "/publicar", outroProfessor, null).esperar(403);
+        post("/api/questoes/" + questao + "/alternativas", outroProfessor, alternativa("C", false)).esperar(403);
+        post("/api/questoes/" + questao + "/analise-ia", outroProfessor, null).esperar(403);
+        delete("/api/questoes/" + questao, outroProfessor).esperar(403);
+        post("/api/simulados/" + simulado + "/questoes", outroProfessor, Map.of("idQuestao", questao)).esperar(403);
+        delete("/api/simulados/" + simulado, outroProfessor).esperar(403);
+
+        get("/api/questoes/" + questao, outroProfessor).esperar(200);
+        get("/api/concursos/" + concurso, outroProfessor).esperar(200);
+        post("/api/questoes/" + questao + "/nova-versao", outroProfessor, null).esperar(201);
+
+        put("/api/concursos/" + concurso, professor, concursoAlterado).esperar(200);
+        delete("/api/simulados/" + simulado, admin).esperar(204);
+        delete("/api/questoes/" + questao, admin).esperar(204);
+        delete("/api/concursos/" + concurso, admin).esperar(204);
+    }
 }

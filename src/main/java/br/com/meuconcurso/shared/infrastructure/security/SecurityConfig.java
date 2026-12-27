@@ -42,7 +42,7 @@ public class SecurityConfig {
                     auth.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
                     rotas.rotasPublicas().forEach(rota -> aplicar(auth, rota, true));
                     rotas.rotas().forEach(rota -> aplicar(auth, rota, false));
-                    auth.anyRequest().authenticated();
+                    auth.anyRequest().denyAll();
                 })
                 .oauth2ResourceServer(rs -> rs
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(conversorAutenticacao()))

@@ -113,6 +113,7 @@ public class AlternativaService {
 
     private Questao carregarEditavel(Long idQuestao) {
         Questao questao = carregarQuestao(idQuestao);
+        usuario.exigirAutoria(questao.getIdUsuarioInclusao());
         politica.exigirEstruturaEditavel(questao);
         return questao;
     }
